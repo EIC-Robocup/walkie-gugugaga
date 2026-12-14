@@ -1,0 +1,139 @@
+{
+  "configById": {
+    "3D!walkie3d": {
+      "cameraState": {
+        "distance": 4.2,
+        "perspective": true,
+        "phi": 55,
+        "target": [0.5, 0.5, 0.4],
+        "targetOffset": [0, 0, 0],
+        "targetOrientation": [0, 0, 0, 1],
+        "thetaOffset": -35,
+        "fovy": 45,
+        "near": 0.05,
+        "far": 500
+      },
+      "followMode": "follow-none",
+      "followTf": "odom",
+      "scene": {
+        "enableStats": false,
+        "backgroundColor": "#22262e",
+        "meshUpAxis": "z_up",
+        "ignoreColladaUpAxis": true,
+        "transforms": {
+          "showLabel": false,
+          "size": 0.0
+        }
+      },
+      "transforms": {
+        "frame:odom": { "visible": true },
+        "frame:base_footprint": { "visible": true }
+      },
+      "topics": {
+        "/robot_description": {
+          "visible": true
+        },
+        "/omni_wheel_drive_controller/odom": {
+          "visible": true,
+          "type": "arrow",
+          "arrowScale": [0.25, 0.08, 0.08],
+          "color": "#00dca0"
+        },
+        "/mujoco_ground_truth/odom": {
+          "visible": true,
+          "type": "arrow",
+          "arrowScale": [0.22, 0.06, 0.06],
+          "color": "#ffb000"
+        }
+      },
+      "layers": {
+        "grid_1m": {
+          "visible": true,
+          "frameLocked": true,
+          "label": "Grid (1 m)",
+          "instanceId": "grid_1m",
+          "layerId": "foxglove.Grid",
+          "size": 10,
+          "divisions": 10,
+          "lineWidth": 1,
+          "color": "#5c6370",
+          "position": [0, 0, 0],
+          "rotation": [0, 0, 0]
+        }
+      }
+    },
+    "RawMessages!benchmark": {
+      "diffEnabled": false,
+      "diffMethod": "custom",
+      "diffTopicPath": "",
+      "showFullMessageForDiff": false,
+      "topicPath": "/workshop/benchmark_status.data",
+      "fontSize": 14
+    },
+    "Plot!motion": {
+      "paths": [
+        {
+          "timestampMethod": "receiveTime",
+          "value": "/mujoco_ground_truth/odom.pose.pose.position.x",
+          "enabled": true,
+          "label": "Base X (m)",
+          "color": "#4e98e2"
+        },
+        {
+          "timestampMethod": "receiveTime",
+          "value": "/mujoco_ground_truth/odom.pose.pose.position.y",
+          "enabled": true,
+          "label": "Base Y (m)",
+          "color": "#00dca0"
+        },
+        {
+          "timestampMethod": "receiveTime",
+          "value": "/cmd_vel.twist.linear.x",
+          "enabled": true,
+          "label": "cmd vx (m/s)",
+          "color": "#f5774d"
+        },
+        {
+          "timestampMethod": "receiveTime",
+          "value": "/cmd_vel.twist.linear.y",
+          "enabled": true,
+          "label": "cmd vy (m/s)",
+          "color": "#f7df71"
+        }
+      ],
+      "showXAxisLabels": true,
+      "showYAxisLabels": true,
+      "showLegend": true,
+      "legendDisplay": "floating",
+      "showPlotValuesInLegend": true,
+      "isSynced": true,
+      "xAxisVal": "timestamp",
+      "followingViewWidth": 30
+    },
+    "RosOut!logs": {
+      "searchTerms": [],
+      "minLogLevel": 2
+    }
+  },
+  "globalVariables": {},
+  "userNodes": {},
+  "playbackConfig": {
+    "speed": 1
+  },
+  "layout": {
+    "first": "3D!walkie3d",
+    "second": {
+      "first": "RawMessages!benchmark",
+      "second": {
+        "first": "Plot!motion",
+        "second": "RosOut!logs",
+        "direction": "column",
+        "splitPercentage": 55
+      },
+      "direction": "column",
+      "splitPercentage": 28
+    },
+    "direction": "row",
+    "splitPercentage": 62
+  }
+}

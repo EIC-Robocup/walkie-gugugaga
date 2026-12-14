@@ -1,0 +1,30 @@
+# Build artifacts
+build/
+install/
+log/
+
+# Pixi environment
+.pixi/
+
+# Python / C++ caches
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.cache/
+compile_commands.json
+
+# MuJoCo / ROS logs
+MUJOCO_LOG.TXT
+*.bag
+*.mcap
+*.db3
+
+# Local-only instructor solutions (never pushed to GitHub)
+.local_solutions/
+
+# IDE / OS
+.vscode/
+.idea/
+.DS_Store
+*~

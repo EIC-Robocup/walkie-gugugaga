@@ -1,0 +1,44 @@
+# Optional sensor plugins for mujoco_ros2_control (enabled only with enable_sensors:=true).
+# Disabled by default in the workshop launch to keep CPU and WSL2 OpenGL load low.
+/**:
+  ros__parameters:
+    mujoco_plugins:
+      mujoco_camera_plugin:
+        type: "mujoco_ros2_control_plugins/CameraPlugin"
+        camera_publish_rate: 5.0
+        head_camera:
+          policy: streaming
+          frame_name: zed_head_left_camera_frame_optical
+          info_topic: /zed_head/zed_node/depth/camera_info
+          image_topic: /zed_head/zed_node/rgb/color/rect/image
+          depth_topic: /zed_head/zed_node/depth/depth_registered
+        bottom_camera:
+          policy: streaming
+          frame_name: bottom_color_optical_frame
+          info_topic: /bottom_camera/camera_info
+          image_topic: /bottom_camera/image_raw
+          depth_topic: /bottom_camera/depth/image_raw
+      mujoco_3d_lidar_plugin:
+        type: "mujoco_ros2_control_plugins/Mujoco3dLidarPlugin"
+        unitree_l2:
+          frame_name: unitree4d_l2_imu_initial
+          topic: /unilidar/cloud
+      rangefinder_lidar_plugin:
+        type: "mujoco_ros2_control_plugins/RangefinderLidarPlugin"
+        lidar_publish_rate: 40.0
+        front_lidar:
+          frame_name: front_lidar_link
+          angle_increment: 0.017444444416
+          min_angle: -2.09333333
+          max_angle: 2.09333333
+          range_min: 0.18
+          range_max: 10.0
+          laserscan_topic: /front_lidar
+        back_lidar:
+          frame_name: back_lidar_link
+          angle_increment: 0.017444444416
+          min_angle: -2.09333333
+          max_angle: 2.09333333
+          range_min: 0.18
+          range_max: 10.0
+          laserscan_topic: /back_lidar

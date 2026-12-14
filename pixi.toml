@@ -1,0 +1,133 @@
+[workspace]
+name = "walkie-gugugaga"
+description = "Simplified Walkie4 ROS 2 Jazzy + MuJoCo simulation workspace for beginner workshops"
+channels = ["https://prefix.dev/robostack-jazzy", "https://prefix.dev/conda-forge"]
+platforms = ["linux-64"]
+
+[dependencies]
+# RoboStack build set _25: matches upstream walkie_description (MuJoCo 3.15).
+ros2-distro-mutex = "0.19.*"
+
+# Core ROS 2 Jazzy
+ros-jazzy-ros-base = "*"
+ros-jazzy-ros2cli = "*"
+ros-jazzy-rclpy = "*"
+ros-jazzy-rclcpp = "*"
+ros-jazzy-rclcpp-action = "*"
+ros-jazzy-rclcpp-components = "*"
+ros-jazzy-rmw-fastrtps-cpp = "*"
+
+# Build & lint/test tools (supports both Python and C++ workshop packages)
+colcon-common-extensions = "*"
+cmake = "<4"
+compilers = ">=1,<2"
+gcc_linux-64 = ">=13,<14"
+gxx_linux-64 = ">=13,<14"
+make = "*"
+ninja = "*"
+pkg-config = "*"
+kernel-headers_linux-64 = ">=5.14"
+libgl-devel = "*"
+libopengl-devel = "*"
+xorg-libx11 = "*"
+xorg-libxext = "*"
+git = "*"
+git-lfs = "*"
+numpy = "*"
+pyyaml = "*"
+pytest = ">=8,<9"
+ros-jazzy-ament-cmake = "*"
+ros-jazzy-ament-cmake-python = "*"
+ros-jazzy-ament-lint-auto = "*"
+ros-jazzy-ament-lint-common = "*"
+ros-jazzy-ament-pep257 = "*"
+
+# Robot description, transforms, messages
+ros-jazzy-robot-state-publisher = "*"
+ros-jazzy-joint-state-publisher = "*"
+ros-jazzy-joint-state-publisher-gui = "*"
+ros-jazzy-xacro = "*"
+ros-jazzy-urdf = "*"
+ros-jazzy-tf2 = "*"
+ros-jazzy-tf2-ros = "*"
+ros-jazzy-tf2-geometry-msgs = "*"
+ros-jazzy-geometry-msgs = "*"
+ros-jazzy-nav-msgs = "*"
+ros-jazzy-sensor-msgs = "*"
+ros-jazzy-std-msgs = "*"
+ros-jazzy-trajectory-msgs = "*"
+ros-jazzy-control-msgs = "*"
+ros-jazzy-rosgraph-msgs = "*"
+
+# MuJoCo simulation & ros2_control
+# mujoco 3.15.* matches libmujoco in ros-jazzy-mujoco-vendor (build set _25)
+mujoco = "3.15.*"
+ros-jazzy-mujoco-ros2-control = ">=0.1.2"
+# Required by upstream walkie_description/mujoco/walkie.xml (unitree_l2 extension)
+ros-jazzy-mujoco-3d-lidar = ">=0.1.2,<0.2"
+ros-jazzy-ros2-control = "*"
+ros-jazzy-ros2-controllers = "*"
+ros-jazzy-controller-manager = "*"
+ros-jazzy-joint-state-broadcaster = "*"
+ros-jazzy-omni-wheel-drive-controller = "*"
+ros-jazzy-joint-trajectory-controller = "*"
+ros-jazzy-position-controllers = "*"
+ros-jazzy-forward-command-controller = "*"
+ros-jazzy-imu-sensor-broadcaster = "*"
+ros-jazzy-twist-mux = "*"
+ros-jazzy-teleop-twist-keyboard = "*"
+python-graphviz = "*"
+
+# Visualization: RViz2, Foxglove bridge, rqt suite
+ros-jazzy-rviz2 = "*"
+ros-jazzy-rviz-common = "*"
+ros-jazzy-rviz-default-plugins = "*"
+ros-jazzy-foxglove-bridge = "*"
+ros-jazzy-rqt = "*"
+ros-jazzy-rqt-gui = "*"
+ros-jazzy-rqt-gui-py = "*"
+ros-jazzy-rqt-graph = "*"
+ros-jazzy-rqt-topic = "*"
+ros-jazzy-rqt-console = "*"
+ros-jazzy-rqt-plot = "*"
+ros-jazzy-rqt-tf-tree = "*"
+ros-jazzy-rqt-joint-trajectory-controller = "*"
+
+[activation]
+scripts = ["install/setup.bash"]
+
+[activation.env]
+# Default Fast DDS restricted to localhost so laptops on the same workshop Wi-Fi do not interfere
+RMW_IMPLEMENTATION = "rmw_fastrtps_cpp"
+ROS_AUTOMATIC_DISCOVERY_RANGE = "LOCALHOST"
+# Avoid Wayland/Qt6 glitches in WSLg for RViz2 and rqt tools
+QT_QPA_PLATFORM = "xcb"
+
+[tasks]
+setup = { cmd = "git submodule update --init --recursive && git -C src/walkie_description lfs install --local && git -C src/walkie_description lfs pull && ln -sf libpthread.so.0 $CONDA_PREFIX/x86_64-conda-linux-gnu/sysroot/usr/lib/libpthread.so", description = "Initialize submodule, pull Git LFS meshes, and fix conda sysroot libpthread link" }
+build = { cmd = "colcon build --symlink-install --cmake-args -DCMAKE_PREFIX_PATH=$CONDA_PREFIX", depends-on = ["setup"], description = "Build the entire workspace" }
+build-cpp = { cmd = "colcon build --symlink-install --cmake-args -DCMAKE_PREFIX_PATH=$CONDA_PREFIX --packages-select walkie_workshop_cpp", depends-on = ["setup"], description = "Rebuild only the C++ workshop package" }
+build-pkg = { cmd = "colcon build --symlink-install --cmake-args -DCMAKE_PREFIX_PATH=$CONDA_PREFIX --packages-select", depends-on = ["setup"], description = "Rebuild selected package(s)" }
+clean = { cmd = "rm -rf build install log", description = "Remove build, install, and log directories" }
+check-env = { cmd = "bash scripts/check_wsl_env.sh", description = "Verify WSL2/Linux environment, LFS meshes, OpenGL, and ROS paths" }
+
+# Simulation & visualization
+sim = { cmd = "ros2 launch walkie_bringup sim.launch.py", description = "Launch MuJoCo simulation + controllers + RViz2 + Foxglove bridge" }
+sim-headless = { cmd = "ros2 launch walkie_bringup sim.launch.py headless:=true use_rviz:=false", description = "Launch MuJoCo headless + Foxglove bridge (low-GPU / software-GL fallback)" }
+rviz = { cmd = "ros2 launch walkie_bringup rviz.launch.py", description = "Launch RViz2 with the pre-configured workshop layout" }
+foxglove = { cmd = "ros2 launch walkie_bringup foxglove.launch.py", description = "Launch standalone Foxglove WebSocket bridge on port 8765" }
+mjcf-view = { cmd = "python -c \"import mujoco, mujoco.viewer; m = mujoco.MjModel.from_xml_path('src/walkie_description/mujoco/scene.xml'); d = mujoco.MjData(m); mujoco.mj_resetDataKeyframe(m, d, m.key('home').id); mujoco.viewer.launch(m, d)\"", description = "Inspect Walkie4 directly in the standalone MuJoCo viewer" }
+
+# Driving & inspection tools
+teleop = { cmd = "ros2 run teleop_twist_keyboard teleop_twist_keyboard --ros-args -p stamped:=true -p frame_id:=base_footprint -r cmd_vel:=/cmd_vel_key", description = "Drive Walkie4 with the keyboard (holonomic: hold Shift for strafe)" }
+rqt = { cmd = "ros2 run rqt_gui rqt_gui", description = "Launch rqt GUI" }
+rqt-graph = { cmd = "ros2 run rqt_graph rqt_graph", description = "Visualize active ROS 2 nodes and topics" }
+rqt-topic = { cmd = "ros2 run rqt_topic rqt_topic", description = "Inspect live ROS 2 topics and rates" }
+rqt-console = { cmd = "ros2 run rqt_console rqt_console", description = "Inspect ROS 2 log messages" }
+rqt-plot = { cmd = "ros2 run rqt_plot rqt_plot", description = "Plot numeric ROS 2 topic fields in real time" }
+rqt-tf-tree = { cmd = "ros2 run rqt_tf_tree rqt_tf_tree", description = "Visualize the live TF transform tree" }
+
+# Workshop assignment & benchmark
+check-assignment = { cmd = "ros2 run walkie_workshop benchmark_node --ros-args -p use_sim_time:=true", description = "Run the live benchmark & grader (1m x 1m square + J1 raise + Final Time)" }
+run-starter-py = { cmd = "ros2 run walkie_workshop starter_node --ros-args -p use_sim_time:=true", description = "Run the Python assignment starter node" }
+run-starter-cpp = { cmd = "ros2 run walkie_workshop_cpp starter_node --ros-args -p use_sim_time:=true", description = "Run the C++ assignment starter node" }

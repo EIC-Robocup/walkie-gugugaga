@@ -1,0 +1,3 @@
+[submodule "src/walkie_description"]
+	path = src/walkie_description
+	url = https://github.com/EIC-Robocup/robot-description.git
